@@ -1,0 +1,60 @@
+name: cask
+
+# Fail loudly if a push/PR breaks Casks/halo-click.rb.
+# macos-latest already has Homebrew; we tap this checkout and run style + online audit.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cask-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  HOMEBREW_NO_ANALYTICS: "1"
+  # Third-party taps must be trusted before brew audit/install will load a cask.
+  HOMEBREW_NO_REQUIRE_TAP_TRUST: "1"
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Tap this repo from the checkout
+        run: |
+          brew tap timechainstrategy/tap "$GITHUB_WORKSPACE"
+          brew trust timechainstrategy/tap
+
+      - name: brew style
+        run: brew style --cask timechainstrategy/tap/halo-click
+
+      # --strict included after a clean pass on halo-click 1.4.1 (no pre-existing strict findings).
+      - name: brew audit
+        run: brew audit --cask --online --strict timechainstrategy/tap/halo-click
+
+      # Cheap extra check: redirect resolves and the downloaded DMG matches the cask sha256.
+      - name: Verify cask URL and sha256
+        run: |
+          set -euo pipefail
+          info="$(brew info --cask --json=v2 timechainstrategy/tap/halo-click)"
+          url="$(printf '%s' "$info" | python3 -c 'import json,sys; print(json.load(sys.stdin)["casks"][0]["url"])')"
+          sha="$(printf '%s' "$info" | python3 -c 'import json,sys; print(json.load(sys.stdin)["casks"][0]["sha256"])')"
+          tmp="$(mktemp)"
+          trap 'rm -f "$tmp"' EXIT
+          curl -fsSL -L --max-redirs 5 -o "$tmp" "$url"
+          actual="$(shasum -a 256 "$tmp" | awk '{print $1}')"
+          echo "url=$url"
+          echo "expected=$sha"
+          echo "actual=$actual"
+          test "$actual" = "$sha"
