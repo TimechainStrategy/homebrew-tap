@@ -18,8 +18,8 @@ cask "halo-click" do
 
   url "https://haloclick.app/download/1.5.0"
   name "Halo Click"
-  desc "Native macOS radial browser picker"
-  homepage "https://haloclick.app"
+  desc "Native radial browser picker"
+  homepage "https://haloclick.app/"
 
   livecheck do
     url "https://haloclick.app/releases/latest.json"
