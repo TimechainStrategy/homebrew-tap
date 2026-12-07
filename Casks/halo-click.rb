@@ -16,7 +16,7 @@ cask "halo-click" do
   version "1.4.1"
   sha256 "bfbdb79abd8884de0a049b61187b06684746315666d00455731846dbe7850ac9"
 
-  url "https://haloclick.app/download/1.4.1"
+  url "https://haloclick.app/download/#{version}"
   name "Halo Click"
   desc "Native radial browser picker"
   homepage "https://haloclick.app/"
