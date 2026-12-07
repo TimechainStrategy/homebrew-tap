@@ -35,7 +35,7 @@ brew install --cask --force ./Casks/halo-click.rb
 ```
 
 ## CI
-GitHub Actions (`.github/workflows/cask.yml`) runs on push to `main`, every PR, and `workflow_dispatch`: taps this checkout on `macos-latest`, then `brew style`, `brew audit --cask --online --strict`, and a cheap curl/sha256 check against the cask URL. `HOMEBREW_NO_AUTO_UPDATE` / `HOMEBREW_NO_INSTALL_CLEANUP` keep it fast.
+GitHub Actions (`.github/workflows/cask.yml`) runs on push to `main`, every PR, and `workflow_dispatch`: taps this checkout on `macos-latest`, trusts the tap, then `brew style`, `brew audit --cask --online --strict`, and a cheap curl/sha256 check against the cask URL. `HOMEBREW_NO_AUTO_UPDATE` / `HOMEBREW_NO_INSTALL_CLEANUP` / `HOMEBREW_NO_REQUIRE_TAP_TRUST` keep it fast and loadable.
 
 ## Deploying
 The cask is updated automatically by halo_click's `scripts/release.sh --publish`, which Mark runs on his Mac. That script bumps `version` / `sha256` in `Casks/halo-click.rb` and pushes straight to `main` here. CI on this repo fails loudly if a bump breaks style/audit or the DMG hash; production is still the tip of `main`.
