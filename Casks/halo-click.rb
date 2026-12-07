@@ -8,18 +8,18 @@
 # The `url` is the counted site redirect, not the raw Blob object. Homebrew
 # follows the 302 and checks sha256 of the downloaded DMG. If haloclick.app
 # is unreachable, temporarily use:
-#   https://halo-click.vercel.app/download/1.4.1
+#   https://halo-click.vercel.app/download/1.5.0
 # (Deployment Protection on *.vercel.app may block anonymous Homebrew fetches
 # — prefer https://haloclick.app.)
 
 cask "halo-click" do
-  version "1.4.1"
-  sha256 "bfbdb79abd8884de0a049b61187b06684746315666d00455731846dbe7850ac9"
+  version "1.5.0"
+  sha256 "8511ec3cc54ec181b2721fd0fe98aaf25883aeaa339bb57edb4ec705907a341c"
 
-  url "https://haloclick.app/download/#{version}"
+  url "https://haloclick.app/download/1.5.0"
   name "Halo Click"
-  desc "Native radial browser picker"
-  homepage "https://haloclick.app/"
+  desc "Native macOS radial browser picker"
+  homepage "https://haloclick.app"
 
   livecheck do
     url "https://haloclick.app/releases/latest.json"
